@@ -1,0 +1,118 @@
+import pygame
+import random
+
+pygame.init()
+
+# Screen Settings
+WIDTH, HEIGHT = 600, 400
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Snake Game")
+
+# Colors
+WHITE = (255, 255, 255)
+GREEN = (0, 255, 0)
+RED = (255, 0, 0)
+BLACK = (0, 0, 0)
+
+# Snake Settings
+snake_block = 10
+snake_speed = 10
+
+clock = pygame.time.Clock()
+font = pygame.font.SysFont(None, 30)
+
+def draw_snake(block, snake_list):
+    for x in snake_list:
+        pygame.draw.rect(screen, GREEN, [x[0], x[1], block, block])
+
+def show_score(score):
+    value = font.render(f"Score: {score}", True, WHITE)
+    screen.blit(value, [10, 10])
+
+def game():
+    global snake_speed
+
+    x = WIDTH // 2
+    y = HEIGHT // 2
+
+    x_change = 0
+    y_change = 0
+
+    snake = []
+    snake_length = 1
+
+    food_x = round(random.randrange(0, WIDTH - snake_block) / 10.0) * 10
+    food_y = round(random.randrange(0, HEIGHT - snake_block) / 10.0) * 10
+
+    game_over = False
+
+    while not game_over:
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                game_over = True
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_LEFT:
+                    x_change = -snake_block
+                    y_change = 0
+
+                elif event.key == pygame.K_RIGHT:
+                    x_change = snake_block
+                    y_change = 0
+
+                elif event.key == pygame.K_UP:
+                    y_change = -snake_block
+                    x_change = 0
+
+                elif event.key == pygame.K_DOWN:
+                    y_change = snake_block
+                    x_change = 0
+
+        # Boundary Collision
+        if x >= WIDTH or x < 0 or y >= HEIGHT or y < 0:
+            game_over = True
+
+        x += x_change
+        y += y_change
+
+        screen.fill(BLACK)
+
+        pygame.draw.rect(screen, RED, [food_x, food_y, snake_block, snake_block])
+
+        snake_head = []
+        snake_head.append(x)
+        snake_head.append(y)
+
+        snake.append(snake_head)
+
+        if len(snake) > snake_length:
+            del snake[0]
+
+        # Self Collision
+        for segment in snake[:-1]:
+            if segment == snake_head:
+                game_over = True
+
+        draw_snake(snake_block, snake)
+
+        score = snake_length - 1
+        show_score(score)
+
+        pygame.display.update()
+
+        # Food Collision
+        if x == food_x and y == food_y:
+            food_x = round(random.randrange(0, WIDTH - snake_block) / 10.0) * 10
+            food_y = round(random.randrange(0, HEIGHT - snake_block) / 10.0) * 10
+
+            snake_length += 1
+
+            # Dynamic Difficulty Scaling
+            snake_speed = 10 + score // 2
+
+        clock.tick(snake_speed)
+
+    pygame.quit()
+
+game()
